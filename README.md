@@ -114,12 +114,64 @@ See `CLAUDE.md` in this repo for an annotated example.
 
 Skills are slash commands that encode recurring workflows. They live in `.claude/skills/<name>/SKILL.md`.
 
+**Team System**
+
 | Skill | Command | What it does |
 |---|---|---|
 | Session Start | `/session-start` | Load role, check board, summarize active work |
 | Dev Agent | `/dev-agent [task]` | Launch a developer agent in an isolated worktree |
 | Parallel Dispatch | `/parallel-dispatch` | Dispatch multiple agents in parallel with boundary enforcement |
 | Incident | `/incident [title]` | File a structured incident report with safeguards |
+| Board Update | `/board-update` | Add/move/close items on the shared board |
+| Audit Check | `/audit-check [check\|cleanup] [domain]` | Review open audit findings and their resolution status |
+
+**Code Workflow**
+
+| Skill | Command | What it does |
+|---|---|---|
+| Plan | `/plan <what to build>` | Restate requirements, assess risks, create step-by-step plan — WAITS for confirmation before any code |
+| TDD | `/tdd <what to implement>` | Enforce RED→GREEN→REFACTOR with 80%+ coverage |
+| Code Review | `/code-review` | Security + quality review of uncommitted changes |
+| Checkpoint | `/checkpoint [create\|verify\|list] [name]` | Snapshot workflow state for safe rollback |
+| Diff Review | `/diff-review` | Review staged diff before committing |
+| PR Review | `/pr-review` | Review a pull request before merge |
+| Pre-Push | `/pre-push` | Full verification suite before pushing |
+| Ship | `/ship` | End-to-end shipping sequence with checks |
+| Health Check | `/health-check` | Confirm tests, build, and lint all pass |
+| Refactor Clean | `/refactor-clean` | Safely identify and remove dead code with test verification |
+| Skill Create | `/skill-create` | Generate SKILL.md files from git history patterns |
+
+**Session Lifecycle**
+
+| Skill | Command | What it does |
+|---|---|---|
+| Save Session | `/save-session` | Capture session state to `~/.claude/sessions/` for resumption |
+| Resume Session | `/resume-session [date\|path]` | Load last session state and brief the new session |
+| Daily | `/daily` | Generate daily ship log |
+| Retro | `/retro` | Weekly retrospective |
+| Last Call | `/lastcall` | End-of-day debrief (Bourdain energy, brutally honest) |
+
+**Utilities**
+
+| Skill | Command | What it does |
+|---|---|---|
+| Aside | `/aside <question>` | Answer a side question mid-task without losing current context |
+| Learn | `/learn <pattern>` | Save a reusable pattern or decision to persistent memory |
+| Screenshot | `/screenshot` | View latest Desktop screenshot and describe it |
+
+---
+
+## Agents
+
+Specialized agents in `.claude/agents/` that can be invoked by the main session or by skills:
+
+| Agent | Model | Role |
+|---|---|---|
+| `planner` | Opus | Deep implementation planning with phased breakdown |
+| `code-reviewer` | Sonnet | Code quality + security review with severity-ranked findings |
+| `security-reviewer` | Sonnet | OWASP Top 10, secrets detection, input validation |
+| `refactor-cleaner` | Sonnet | Dead code analysis and safe removal |
+| `doc-updater` | Haiku | Codemap generation and documentation sync |
 
 ---
 
@@ -127,10 +179,12 @@ Skills are slash commands that encode recurring workflows. They live in `.claude
 
 Hooks run automatically on tool calls to enforce rules that can't be trusted to prompt instructions alone.
 
-- **PreToolUse** — blocks edits to `.env`, credentials, and other sensitive files
-- **PostToolUse** — warns when architectural conventions are violated
+- **PreToolUse** — blocks edits to `.env`, credentials, and other sensitive files; warns on large edits (>30 lines removed); blocks destructive git commands
+- **SessionStart** — loads last session state into context automatically
+- **Stop** — saves session state to `~/.claude/projects/*/memory/last-session.md`
+- **PreCompact** — reminds Claude to re-read compact rules before context compression
 
-See `.claude/hooks/` for implementations.
+See `.claude/hooks/` and `.claude/settings.json` for implementations.
 
 ---
 
