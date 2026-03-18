@@ -9,6 +9,35 @@
             "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-sensitive.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "old=$(jq -r '.tool_input.old_string' | wc -l); new=$(jq -r '.tool_input.new_string' | wc -l); removed=$((old - new)); if [ \"$removed\" -gt 30 ]; then echo \"WARNING: This edit removes $removed lines. Are you rewriting instead of editing surgically?\" >&2; fi; exit 0"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command'); if echo \"$cmd\" | grep -qE 'git (checkout -- |restore |clean -f|reset --hard)'; then echo \"Blocked: destructive git command. Use git add <specific files> instead.\" >&2; exit 2; fi"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'COMPACT REMINDER — re-read CLAUDE.md compact rules section before continuing. Key rules survive compaction; everything else may be lost.'"
+          }
+        ]
       }
     ],
     "Stop": [
